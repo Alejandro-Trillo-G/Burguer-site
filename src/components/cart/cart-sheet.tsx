@@ -61,7 +61,7 @@ export function CartSheet() {
               </div>
               <div className="space-y-3 border-t border-border p-6">
                 <OrderTotals subtotal={subtotal} method={method} />
-                <Button size="lg" className="w-full" onClick={() => setStep({ name: hasDrink(lines) ? "checkout" : "drink" })}>
+                <Button size="lg" className="w-full" onClick={() => setStep(hasDrink(lines) ? { name: "checkout" } : { name: "drink" })}>
                   Finalizar pedido
                 </Button>
                 <Button variant="ghost" className="w-full" onClick={() => handleOpenChange(false)}>
