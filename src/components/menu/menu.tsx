@@ -1,6 +1,7 @@
 import { CategoryNav } from "@/components/menu/category-nav";
 import { ProductCard } from "@/components/menu/product-card";
 import { STORE } from "@/config/store";
+import { DEMO_PHOTOS } from "@/data/demo-photos";
 import { CATEGORIES, PRODUCTS } from "@/data/menu";
 import { getPhoto } from "@/lib/photos";
 
@@ -15,6 +16,9 @@ export function Menu() {
           <p role="note" className="mt-4 rounded-md border border-accent bg-accent/15 px-4 py-3 text-sm">
             Cardápio de demonstração: itens e preços são exemplos e ainda precisam ser confirmados pela loja.
           </p>
+        )}
+        {PRODUCTS.some((product) => getPhoto(product.id) === DEMO_PHOTOS[product.id]) && (
+          <p className="mt-3 text-sm text-muted-foreground">Fotos ilustrativas.</p>
         )}
       </div>
 

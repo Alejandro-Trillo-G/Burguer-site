@@ -27,7 +27,7 @@ export function Gallery() {
                 alt={`Foto ${n} da ${STORE.fullName}`}
                 label={`Foto: galeria-${n}.jpg`}
                 sizes="(min-width: 640px) 33vw, 100vw"
-                className="aspect-square rounded-3xl"
+                className="aspect-[3/4] rounded-3xl"
               />
             </li>
           ))}
