@@ -2,6 +2,7 @@ import Image from "next/image";
 
 import { CartButton } from "@/components/cart/cart-button";
 import { STORE } from "@/config/store";
+import { asset } from "@/lib/asset";
 
 const LINKS = [
   { href: "#cardapio", label: "Cardápio" },
@@ -14,7 +15,7 @@ export function Header() {
     <header className="on-wine sticky top-0 z-40 bg-wine-deep text-white">
       <div className="container-page flex flex-wrap items-center justify-between gap-x-4 md:h-20 md:flex-nowrap">
         <a href="#inicio" className="flex h-16 items-center gap-3">
-          <Image src="/logo.png" alt="" width={52} height={52} priority className="rounded-full ring-2 ring-accent" />
+          <Image src={asset("/logo.png")} alt="" width={52} height={52} priority className="rounded-full ring-2 ring-accent" />
           <span className="font-display uppercase leading-none">
             <span className="block text-2xl font-bold tracking-wide">{STORE.name}</span>
             <span className="block text-xs tracking-[0.2em] text-accent">Hamburgueria</span>

@@ -61,6 +61,14 @@ src/
 tests/            testes automatizados
 ```
 
-## Deploy
+## Site estático
 
-Na [Vercel](https://vercel.com/new), importe o repositório e cadastre a variável `NEXT_PUBLIC_WHATSAPP_NUMBER`. Como ela é incorporada na compilação, faça um novo deploy sempre que mudar.
+`npm run build` gera o site pronto na pasta `out/` (com `index.html`). Essa pasta pode ser enviada a qualquer hospedagem de arquivos. Abrir o `index.html` com dois cliques não funciona: é preciso um servidor web.
+
+## Publicar no GitHub Pages
+
+1. Em **Settings > Pages**, escolha **GitHub Actions** como origem.
+2. Em **Settings > Secrets and variables > Actions > Variables**, crie `NEXT_PUBLIC_WHATSAPP_NUMBER`.
+3. Em **Actions > Publicar no GitHub Pages**, clique em **Run workflow** (ramo `main`).
+
+O número é incorporado na compilação: ao mudá-lo, publique novamente.
