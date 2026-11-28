@@ -23,7 +23,6 @@ Somente tema claro. Itens marcados com ainda não estão no código.
 | `ring` | `#c4536f` | Foco em fundo claro | 4,36 |
 | foco em fundo vinho | `accent` | O `ring` sobre `primary` fica em 2,52 | |
 | `destructive` | `#b42318` | Erros | 6,57 |
-| `whatsapp` | `#176f3d` | Somente o envio pelo WhatsApp | branco 6,22 |
 
 ## Tipografia
 
@@ -43,7 +42,7 @@ Somente tema claro. Itens marcados com ainda não estão no código.
 
 ## Componentes
 
-- **Botões:** primário (vinho), destaque (dourado), contorno, discreto e WhatsApp.
+- **Botões:** primário (vinho), destaque (dourado), contorno e discreto. O envio pelo WhatsApp usa o primário (vinho) com ícone.
   Todos com estados de hover, foco e desativado. Altura mínima de 44px.
 - **Links:** sublinhados no rodapé; hover dourado sobre vinho.
 - **Campos:** 44px, rótulo sempre visível, erro abaixo do campo.

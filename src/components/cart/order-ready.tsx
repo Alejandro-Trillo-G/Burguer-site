@@ -1,5 +1,6 @@
 "use client";
 
+import { MessageCircleIcon } from "lucide-react";
 import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -37,8 +38,9 @@ export function OrderReady({ message, url, onBack, onFinish }: Props) {
       </div>
       <div className="space-y-3 border-t border-border p-6">
         {url && (
-          <Button asChild variant="whatsapp" size="lg" className="w-full">
+          <Button asChild size="lg" className="w-full">
             <a href={url} target="_blank" rel="noopener noreferrer">
+              <MessageCircleIcon />
               Abrir o WhatsApp
             </a>
           </Button>

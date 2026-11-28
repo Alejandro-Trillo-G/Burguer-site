@@ -1,5 +1,5 @@
 import { EXTRAS, PRODUCTS } from "../data/menu";
-import type { CartLine, Extra, Product } from "../types";
+import type { CartLine, Doneness, Extra, Product } from "../types";
 
 export const MAX_QUANTITY = 20;
 
@@ -63,4 +63,16 @@ export function subtotalCents(lines: DetailedLine[]): number {
 
 export function itemCount(lines: DetailedLine[]): number {
   return lines.reduce((sum, line) => sum + line.quantity, 0);
+}
+
+export function hasDrink(lines: DetailedLine[]): boolean {
+  return lines.some((line) => line.product.categoryId === "bebidas" || line.product.includesDrink);
+}
+
+/**
+ * Transforma a escolha da janela do produto em itens do carrinho. Quando há ponto
+ * da carne, cada lanche leva o seu; lanches iguais são agrupados por `addLine`.
+ */
+export function unitLines(input: Omit<NewCartLine, "doneness">, doneness: Doneness[]): NewCartLine[] {
+  return doneness.map((point) => ({ ...input, quantity: 1, doneness: point }));
 }

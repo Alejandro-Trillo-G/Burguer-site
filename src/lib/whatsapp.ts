@@ -41,6 +41,8 @@ export function buildOrderMessage(
         "*Entrega*",
         `${sanitize(customer.street)}, ${sanitize(customer.number)} - ${sanitize(customer.neighborhood)}`,
         ...(sanitize(customer.complement) ? [`Complemento: ${sanitize(customer.complement)}`] : []),
+        ...(sanitize(customer.city) ? [`Cidade: ${sanitize(customer.city)}`] : []),
+        ...(customer.cep ? [`CEP: ${sanitize(customer.cep)}`] : []),
       ]
     : ["*Retirada no balcão*"];
 
@@ -49,6 +51,12 @@ export function buildOrderMessage(
     const change = parsePrice(customer.changeFor);
     payment.push(change === null ? "Sem troco" : `Troco para ${formatPrice(change)}`);
   }
+
+  const yesNo = (value: CustomerData["sauces"]) => (value === "yes" ? "Sim" : "Não");
+  const extrasAsked = [
+    `Sachês de molhos: ${yesNo(customer.sauces)}`,
+    `Guardanapos: ${yesNo(customer.napkins)}`,
+  ];
 
   return [
     `*Novo pedido — ${STORE.name}*`,
@@ -59,6 +67,8 @@ export function buildOrderMessage(
     ...totals,
     "",
     ...delivery,
+    "",
+    ...extrasAsked,
     "",
     ...payment,
     ...(sanitize(customer.notes) ? ["", `Observações: ${sanitize(customer.notes)}`] : []),

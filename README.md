@@ -7,7 +7,9 @@ Delivery online da **Ao Ponto Hamburgueria Gourmet** (Sete Lagoas/MG): o cliente
 ## Funcionalidades
 
 - Cardápio por categorias, com navegação fixa
-- Escolha do ponto da carne, adicionais, observação e quantidade
+- Ponto da carne escolhido para cada lanche, adicionais, observação e quantidade
+- Endereço preenchido pelo CEP (API ViaCEP, sem chave)
+- Oferta de bebida e pergunta sobre sachês de molhos e guardanapos
 - Carrinho salvo no navegador
 - Entrega ou retirada; Pix, cartão ou dinheiro com troco
 - Validação do formulário e mensagem formatada para o WhatsApp
