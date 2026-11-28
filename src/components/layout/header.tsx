@@ -6,7 +6,7 @@ import { asset } from "@/lib/asset";
 
 const LINKS = [
   { href: "#cardapio", label: "Cardápio" },
-  { href: "#fotos", label: "Fotos" },
+  { href: "#fotos", label: "Direto da chapa" },
   { href: "#localizacao", label: "Localização" },
 ];
 
@@ -22,10 +22,10 @@ export function Header() {
           </span>
         </a>
         <nav aria-label="Principal" className="order-last w-full border-t border-white/15 md:order-none md:ml-auto md:w-auto md:border-0">
-          <ul className="flex justify-between md:gap-8">
+          <ul className="flex justify-between gap-2 md:gap-8">
             {LINKS.map((link) => (
               <li key={link.href}>
-                <a href={link.href} className="flex h-11 items-center px-1 font-display uppercase tracking-wider hover:text-accent">
+                <a href={link.href} className="flex h-11 items-center whitespace-nowrap font-display text-[13px] uppercase hover:text-accent sm:px-1 sm:text-base sm:tracking-wider">
                   {link.label}
                 </a>
               </li>
