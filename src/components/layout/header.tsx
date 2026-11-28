@@ -1,0 +1,38 @@
+import Image from "next/image";
+
+import { CartButton } from "@/components/cart/cart-button";
+import { STORE } from "@/config/store";
+
+const LINKS = [
+  { href: "#cardapio", label: "Cardápio" },
+  { href: "#fotos", label: "Fotos" },
+  { href: "#localizacao", label: "Localização" },
+];
+
+export function Header() {
+  return (
+    <header className="on-wine sticky top-0 z-40 bg-wine-deep text-white">
+      <div className="container-page flex flex-wrap items-center justify-between gap-x-4 md:h-20 md:flex-nowrap">
+        <a href="#inicio" className="flex h-16 items-center gap-3">
+          <Image src="/logo.png" alt="" width={52} height={52} priority className="rounded-full ring-2 ring-accent" />
+          <span className="font-display uppercase leading-none">
+            <span className="block text-2xl font-bold tracking-wide">{STORE.name}</span>
+            <span className="block text-xs tracking-[0.2em] text-accent">Hamburgueria</span>
+          </span>
+        </a>
+        <nav aria-label="Principal" className="order-last w-full border-t border-white/15 md:order-none md:ml-auto md:w-auto md:border-0">
+          <ul className="flex justify-between md:gap-8">
+            {LINKS.map((link) => (
+              <li key={link.href}>
+                <a href={link.href} className="flex h-11 items-center px-1 font-display uppercase tracking-wider hover:text-accent">
+                  {link.label}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+        <CartButton />
+      </div>
+    </header>
+  );
+}
