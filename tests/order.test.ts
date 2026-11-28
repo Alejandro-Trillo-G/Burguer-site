@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 
 import { PRODUCTS, CATEGORIES, EXTRAS } from "../src/data/menu";
-import { addLine, detailLines, itemCount, subtotalCents } from "../src/lib/cart";
+import { addLine, detailLines, hasDrink, itemCount, subtotalCents, unitLines } from "../src/lib/cart";
+import { formatCep, parseViaCep } from "../src/lib/cep";
 import { formatPrice, parsePrice } from "../src/lib/format";
 import { validateCustomer } from "../src/lib/validation";
 import { buildOrderMessage, buildWhatsAppUrl } from "../src/lib/whatsapp";
@@ -15,6 +16,10 @@ const customer: CustomerData = {
   number: "10",
   neighborhood: "Centro",
   complement: "",
+  cep: "",
+  city: "",
+  sauces: "yes",
+  napkins: "no",
   payment: "pix",
   changeFor: "",
   notes: "",
@@ -117,5 +122,38 @@ describe("mensagem do WhatsApp", () => {
       buildWhatsAppUrl("oi & tchau", "+55 (31) 90000-0000"),
       "https://wa.me/5531900000000?text=oi%20%26%20tchau",
     );
+  });
+});
+
+describe("escolhas do pedido", () => {
+  it("guarda um ponto para cada lanche", () => {
+    const input = { productId: "classico", quantity: 3, extraIds: [], notes: "" };
+    const lines = unitLines(input, ["ao-ponto", "bem-passado", "ao-ponto"]).reduce(addLine, [] as ReturnType<typeof addLine>);
+    assert.deepEqual(lines.map((l) => [l.doneness, l.quantity]), [["ao-ponto", 2], ["bem-passado", 1]]);
+  });
+
+  it("reconhece bebida avulsa ou em combo", () => {
+    const of = (productId: string) => detailLines(addLine([], { productId, quantity: 1, extraIds: [], notes: "" }));
+    assert.equal(hasDrink(of("smash-simples")), false);
+    assert.equal(hasDrink(of("agua")), true);
+    assert.equal(hasDrink(of("combo-smash")), true);
+  });
+
+  it("exige resposta sobre sachês e guardanapos", () => {
+    assert.deepEqual(Object.keys(validateCustomer({ ...customer, sauces: "", napkins: "" }, 1000)), ["sauces", "napkins"]);
+  });
+
+  it("envia respostas, cidade e CEP", () => {
+    const message = buildOrderMessage(detailLines(addLine([], burger)), { ...customer, cep: "35700-000", city: "Sete Lagoas" }, null);
+    assert.match(message, /Sachês de molhos: Sim\nGuardanapos: Não/);
+    assert.match(message, /Cidade: Sete Lagoas\nCEP: 35700-000/);
+  });
+});
+
+describe("CEP", () => {
+  it("formata e lê a resposta da API", () => {
+    assert.equal(formatCep("35700000999"), "35700-000");
+    assert.equal(parseViaCep({ erro: "true" }), null);
+    assert.deepEqual(parseViaCep({ logradouro: "Rua A", bairro: "Centro", localidade: "Sete Lagoas" }), { street: "Rua A", neighborhood: "Centro", city: "Sete Lagoas" });
   });
 });

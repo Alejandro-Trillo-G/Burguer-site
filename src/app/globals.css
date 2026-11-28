@@ -16,7 +16,6 @@
   --input: #9c7f88;
   --ring: #c4536f;
   --wine-deep: #3b0c19;
-  --whatsapp: #176f3d;
 }
 
 @theme inline {
@@ -35,7 +34,6 @@
   --color-input: var(--input);
   --color-ring: var(--ring);
   --color-wine-deep: var(--wine-deep);
-  --color-whatsapp: var(--whatsapp);
   --font-display: var(--font-oswald), "Arial Narrow", sans-serif;
   --font-sans: var(--font-manrope), system-ui, sans-serif;
 }

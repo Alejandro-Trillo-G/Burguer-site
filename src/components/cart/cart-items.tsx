@@ -1,8 +1,10 @@
 "use client";
 
 import { Trash2Icon } from "lucide-react";
+import { useState } from "react";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
+import { DonenessField } from "@/components/menu/doneness-field";
 import { Button } from "@/components/ui/button";
 import { DONENESS_OPTIONS } from "@/config/store";
 import type { DetailedLine } from "@/lib/cart";
@@ -12,6 +14,9 @@ import { useCartStore } from "@/store/cart-store";
 export function CartItems({ lines }: { lines: DetailedLine[] }) {
   const setQuantity = useCartStore((state) => state.setQuantity);
   const remove = useCartStore((state) => state.remove);
+  const add = useCartStore((state) => state.add);
+  // Item que está recebendo mais um lanche e aguarda a escolha do ponto.
+  const [askingKey, setAskingKey] = useState<string | null>(null);
 
   return (
     <ul>
@@ -35,7 +40,10 @@ export function CartItems({ lines }: { lines: DetailedLine[] }) {
             <div className="mt-3 flex items-center justify-between">
               <QuantityStepper
                 value={line.quantity}
-                onChange={(quantity) => setQuantity(line.key, quantity)}
+                onChange={(quantity) => {
+                  if (line.product.hasDoneness && quantity > line.quantity) setAskingKey(line.key);
+                  else setQuantity(line.key, quantity);
+                }}
                 label={line.product.name}
               />
               <Button
@@ -48,6 +56,21 @@ export function CartItems({ lines }: { lines: DetailedLine[] }) {
                 Remover
               </Button>
             </div>
+            {askingKey === line.key && (
+              <div className="mt-3 rounded-md bg-muted p-3">
+                <DonenessField
+                  legend="Qual o ponto do novo lanche?"
+                  value={undefined}
+                  onChange={(doneness) => {
+                    add({ productId: line.productId, quantity: 1, doneness, extraIds: line.extraIds, notes: line.notes });
+                    setAskingKey(null);
+                  }}
+                />
+                <Button variant="ghost" size="sm" className="mt-2" onClick={() => setAskingKey(null)}>
+                  Cancelar
+                </Button>
+              </div>
+            )}
           </li>
         );
       })}

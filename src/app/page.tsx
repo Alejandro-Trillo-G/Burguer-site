@@ -1,6 +1,5 @@
 import { CartSheet } from "@/components/cart/cart-sheet";
 import { MobileCartBar } from "@/components/cart/mobile-cart-bar";
-import { DonenessPicker } from "@/components/home/doneness-picker";
 import { Gallery } from "@/components/home/gallery";
 import { Hero } from "@/components/home/hero";
 import { HowItWorks } from "@/components/home/how-it-works";
@@ -23,11 +22,6 @@ export default function HomePage() {
         <Hero />
         <Menu />
         <Gallery />
-        <section className="bg-muted py-16">
-          <div className="container-page max-w-2xl">
-            <DonenessPicker />
-          </div>
-        </section>
         <HowItWorks />
         <Location />
       </main>

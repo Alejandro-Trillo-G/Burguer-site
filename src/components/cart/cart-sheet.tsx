@@ -4,20 +4,23 @@ import { useState } from "react";
 
 import { CartItems } from "@/components/cart/cart-items";
 import { CheckoutForm } from "@/components/cart/checkout-form";
+import { DrinkOffer } from "@/components/cart/drink-offer";
 import { OrderReady } from "@/components/cart/order-ready";
 import { OrderTotals } from "@/components/cart/order-totals";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetDescription, SheetTitle } from "@/components/ui/sheet";
 import { useCart } from "@/hooks/use-cart";
+import { hasDrink } from "@/lib/cart";
 import { useCartStore } from "@/store/cart-store";
 import { useUiStore } from "@/store/ui-store";
 
 type Step =
   | { name: "cart" }
+  | { name: "drink" }
   | { name: "checkout" }
   | { name: "ready"; message: string; url: string | null };
 
-const TITLES = { cart: "Seu carrinho", checkout: "Finalizar pedido", ready: "Pedido pronto" };
+const TITLES = { cart: "Seu carrinho", drink: "Quer uma bebida?", checkout: "Finalizar pedido", ready: "Pedido pronto" };
 
 export function CartSheet() {
   const open = useUiStore((state) => state.cartOpen);
@@ -58,12 +61,19 @@ export function CartSheet() {
               </div>
               <div className="space-y-3 border-t border-border p-6">
                 <OrderTotals subtotal={subtotal} method={method} />
-                <Button size="lg" className="w-full" onClick={() => setStep({ name: "checkout" })}>
-                  Continuar
+                <Button size="lg" className="w-full" onClick={() => setStep({ name: hasDrink(lines) ? "checkout" : "drink" })}>
+                  Finalizar pedido
+                </Button>
+                <Button variant="ghost" className="w-full" onClick={() => handleOpenChange(false)}>
+                  Adicionar mais itens
                 </Button>
               </div>
             </>
           ))}
+
+        {current.name === "drink" && (
+          <DrinkOffer onBack={() => setStep({ name: "cart" })} onContinue={() => setStep({ name: "checkout" })} />
+        )}
 
         {current.name === "checkout" && (
           <CheckoutForm

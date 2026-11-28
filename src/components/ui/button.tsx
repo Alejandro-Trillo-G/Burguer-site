@@ -14,7 +14,6 @@ const buttonVariants = cva(
         outline: "border border-border bg-card hover:bg-muted",
         ghost: "hover:bg-muted",
         light: "border border-white/50 text-white hover:bg-white/10",
-        whatsapp: "bg-whatsapp text-white hover:bg-whatsapp/90",
       },
       size: {
         default: "h-11 px-4",

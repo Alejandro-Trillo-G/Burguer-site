@@ -1,5 +1,5 @@
 const STEPS = [
-  { title: "Escolha", text: "Monte cada item com ponto da carne, adicionais e observações." },
+  { title: "Escolha", text: "Escolha o ponto de cada lanche, adicionais e bebida." },
   { title: "Confirme", text: "Informe entrega ou retirada e a forma de pagamento." },
   { title: "Envie", text: "O WhatsApp abre com o pedido pronto. É só apertar enviar." },
 ];

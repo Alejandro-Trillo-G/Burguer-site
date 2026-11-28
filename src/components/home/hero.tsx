@@ -38,7 +38,8 @@ export function Hero() {
           label="Foto principal: public/fotos/destaque.jpg"
           sizes="(min-width: 768px) 45vw, 100vw"
           priority
-          className="aspect-[4/5] w-full rounded-t-full rounded-b-3xl border-4 border-accent shadow-2xl shadow-wine-deep"
+          quality={90}
+          className="mx-auto aspect-[4/5] w-full max-w-[480px] rounded-t-full rounded-b-3xl border-4 border-accent shadow-2xl shadow-wine-deep"
         />
       </div>
     </section>

@@ -3,14 +3,14 @@
 import { useState } from "react";
 
 import { QuantityStepper } from "@/components/cart/quantity-stepper";
+import { DonenessField } from "@/components/menu/doneness-field";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
-import { RadioCard, RadioGroup } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
-import { DONENESS_OPTIONS } from "@/config/store";
 import { EXTRAS } from "@/data/menu";
+import { unitLines } from "@/lib/cart";
 import { formatPrice } from "@/lib/format";
 import { useCartStore } from "@/store/cart-store";
 import { useUiStore } from "@/store/ui-store";
@@ -34,8 +34,10 @@ export function ProductDialog() {
 
 function ProductForm({ product, onDone }: { product: Product; onDone: () => void }) {
   const add = useCartStore((state) => state.add);
-  const preferred = useCartStore((state) => state.preferredDoneness);
-  const [doneness, setDoneness] = useState<Doneness>(preferred);
+  const setCartOpen = useUiStore((state) => state.setCartOpen);
+  // Um ponto por lanche, sem opção pré-marcada.
+  const [points, setPoints] = useState<(Doneness | undefined)[]>([]);
+  const [showErrors, setShowErrors] = useState(false);
   const [extraIds, setExtraIds] = useState<string[]>([]);
   const [notes, setNotes] = useState("");
   const [quantity, setQuantity] = useState(1);
@@ -47,15 +49,28 @@ function ProductForm({ product, onDone }: { product: Product; onDone: () => void
 
   function handleSubmit(event: React.FormEvent) {
     event.preventDefault();
-    add({
-      productId: product.id,
-      quantity,
-      doneness: product.hasDoneness ? doneness : undefined,
-      extraIds,
-      notes,
-    });
+    const input = { productId: product.id, quantity, extraIds, notes };
+
+    if (product.hasDoneness) {
+      const chosen = Array.from({ length: quantity }, (_, index) => points[index]);
+      if (!chosen.every((point): point is Doneness => point !== undefined)) {
+        setShowErrors(true);
+        const field = event.currentTarget.querySelector(`[data-unit="${chosen.indexOf(undefined)}"]`);
+        field?.scrollIntoView({ block: "center" });
+        field?.querySelector("button")?.focus({ preventScroll: true });
+        return;
+      }
+      unitLines(input, chosen).forEach(add);
+    } else {
+      add(input);
+    }
     onDone();
+    // Mostra o carrinho para o cliente ver o item e finalizar o pedido.
+    setCartOpen(true);
   }
+
+  const missingPoint =
+    showErrors && product.hasDoneness && Array.from({ length: quantity }, (_, i) => points[i]).includes(undefined);
 
   return (
     <form onSubmit={handleSubmit} className="flex min-h-0 flex-col">
@@ -65,22 +80,26 @@ function ProductForm({ product, onDone }: { product: Product; onDone: () => void
       </div>
 
       <div className="min-h-0 space-y-6 overflow-y-auto p-6">
-        {product.hasDoneness && (
-          <fieldset>
-            <legend className="mb-2 text-sm font-semibold">Ponto da carne</legend>
-            <RadioGroup
-              value={doneness}
-              onValueChange={(value) => setDoneness(value as Doneness)}
-              aria-label="Ponto da carne"
-              className="grid-cols-3"
-            >
-              {DONENESS_OPTIONS.map((option) => (
-                <RadioCard key={option.value} value={option.value} className="px-2 text-center">
-                  {option.label}
-                </RadioCard>
-              ))}
-            </RadioGroup>
-          </fieldset>
+        {product.hasDoneness &&
+          Array.from({ length: quantity }, (_, index) => (
+            <div key={index} data-unit={index}>
+              <DonenessField
+                legend={quantity > 1 ? `Ponto da carne do lanche ${index + 1}` : "Ponto da carne"}
+                value={points[index]}
+                error={showErrors && !points[index]}
+                onChange={(value) =>
+                  setPoints((current) => {
+                    const next = [...current];
+                    next[index] = value;
+                    return next;
+                  })
+                }
+              />
+            </div>
+          ))}
+
+        {product.hasDoneness && quantity > 1 && (
+          <p className="text-sm text-muted-foreground">Adicionais e observação valem para todos os lanches acima.</p>
         )}
 
         {extras.length > 0 && (
@@ -118,11 +137,18 @@ function ProductForm({ product, onDone }: { product: Product; onDone: () => void
         </div>
       </div>
 
-      <div className="flex items-center gap-3 border-t border-border p-4 sm:px-6">
-        <QuantityStepper value={quantity} onChange={setQuantity} label={product.name} />
-        <Button type="submit" size="lg" className="flex-1">
-          Adicionar {formatPrice(unit * quantity)}
-        </Button>
+      <div className="border-t border-border p-4 sm:px-6">
+        {missingPoint && (
+          <p role="alert" className="mb-3 text-sm font-semibold text-destructive">
+            Escolha o ponto da carne para adicionar ao carrinho.
+          </p>
+        )}
+        <div className="flex items-center gap-3">
+          <QuantityStepper value={quantity} onChange={setQuantity} label={product.name} />
+          <Button type="submit" size="lg" className="flex-1">
+            Adicionar {formatPrice(unit * quantity)}
+          </Button>
+        </div>
       </div>
     </form>
   );

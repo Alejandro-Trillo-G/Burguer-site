@@ -1,7 +1,9 @@
 "use client";
 
+import { MessageCircleIcon } from "lucide-react";
 import { useState } from "react";
 
+import { CepField } from "@/components/cart/cep-field";
 import { OrderTotals } from "@/components/cart/order-totals";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -13,7 +15,7 @@ import { useCart } from "@/hooks/use-cart";
 import { validateCustomer, type FormErrors } from "@/lib/validation";
 import { buildOrderMessage, buildWhatsAppUrl } from "@/lib/whatsapp";
 import { useCartStore } from "@/store/cart-store";
-import type { CustomerData, FulfillmentMethod, PaymentMethod } from "@/types";
+import type { CustomerData, FulfillmentMethod, PaymentMethod, YesNo } from "@/types";
 
 interface Props {
   onBack: () => void;
@@ -34,9 +36,14 @@ export function CheckoutForm({ onBack, onReady }: Props) {
     const found = validateCustomer(customer, subtotal + fee);
     setErrors(found);
 
-    const firstInvalid = Object.keys(found)[0];
-    if (firstInvalid) {
-      form.querySelector<HTMLInputElement>(`[name="${firstInvalid}"]`)?.focus();
+    const invalid = Object.keys(found);
+    if (invalid.length > 0) {
+      // O seletor combinado devolve o primeiro campo com erro na ordem da tela.
+      form
+        .querySelector<HTMLElement>(
+          invalid.map((key) => `input[name="${key}"], [data-field="${key}"] button`).join(", "),
+        )
+        ?.focus();
       return;
     }
 
@@ -71,11 +78,29 @@ export function CheckoutForm({ onBack, onReady }: Props) {
     </div>
   );
 
+  const yesNo = (name: "sauces" | "napkins", question: string) => (
+    <fieldset data-field={name}>
+      <legend className="mb-2 text-sm font-semibold">{question}</legend>
+      <RadioGroup
+        value={customer[name]}
+        onValueChange={(value) => {
+          update({ [name]: value as YesNo });
+          setErrors((current) => ({ ...current, [name]: undefined }));
+        }}
+        aria-label={question}
+        aria-required="true"
+        className="grid-cols-2"
+      >
+        <RadioCard value="yes">Sim</RadioCard>
+        <RadioCard value="no">Não</RadioCard>
+      </RadioGroup>
+      {errors[name] && <p className="mt-2 text-sm text-destructive">{errors[name]}</p>}
+    </fieldset>
+  );
+
   return (
     <form onSubmit={handleSubmit} noValidate className="flex min-h-0 flex-1 flex-col">
       <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 py-5">
-        {field("name", "Seu nome", { autoComplete: "name" })}
-
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Como quer receber?</legend>
           <RadioGroup
@@ -94,6 +119,7 @@ export function CheckoutForm({ onBack, onReady }: Props) {
 
         {customer.method === "delivery" ? (
           <>
+            <CepField />
             {field("street", "Rua", { autoComplete: "address-line1" })}
             <div className="grid grid-cols-[7rem_1fr] gap-3">
               {field("number", "Número")}
@@ -106,6 +132,11 @@ export function CheckoutForm({ onBack, onReady }: Props) {
             Retire em {STORE.address}. Preparo em {STORE.pickupTime}.
           </p>
         )}
+
+        {field("name", "Seu nome", { autoComplete: "name" })}
+
+        {yesNo("sauces", "Aceita sachês de molhos?")}
+        {yesNo("napkins", "Aceita guardanapos?")}
 
         <fieldset>
           <legend className="mb-2 text-sm font-semibold">Pagamento</legend>
@@ -139,7 +170,8 @@ export function CheckoutForm({ onBack, onReady }: Props) {
 
       <div className="space-y-3 border-t border-border p-6">
         <OrderTotals subtotal={subtotal} method={customer.method} />
-        <Button type="submit" variant="whatsapp" size="lg" className="w-full">
+        <Button type="submit" size="lg" className="w-full">
+          <MessageCircleIcon />
           Enviar pedido pelo WhatsApp
         </Button>
         <Button type="button" variant="ghost" className="w-full" onClick={onBack}>

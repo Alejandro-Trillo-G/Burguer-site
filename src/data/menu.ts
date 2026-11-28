@@ -73,6 +73,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "combo-classico",
     categoryId: "combos",
+    includesDrink: true,
     name: "Combo Clássico",
     description: "Clássico da Casa, batata canoa e refrigerante em lata.",
     priceCents: 4490,
@@ -82,6 +83,7 @@ export const PRODUCTS: Product[] = [
   {
     id: "combo-smash",
     categoryId: "combos",
+    includesDrink: true,
     name: "Combo Smash Triplo",
     description: "Smash Triplo, batata canoa e refrigerante em lata.",
     priceCents: 4990,
